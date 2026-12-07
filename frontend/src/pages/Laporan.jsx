@@ -1,6 +1,16 @@
 import { useEffect, useState } from 'react';
 import api from '../api/axios';
 
+async function loadLaporan(currentTab, dari = '', sampai = '') {
+  const params = {};
+  if (dari) params.dari = dari;
+  if (sampai) params.sampai = sampai;
+
+  const endpoint = currentTab === 'stok' ? '/laporan/stok' : `/laporan/${currentTab}`;
+  const res = await api.get(endpoint, { params: currentTab === 'stok' ? {} : params });
+  return res.data;
+}
+
 export default function Laporan() {
   const [tab, setTab] = useState('penjualan');
   const [dari, setDari] = useState('');
@@ -10,23 +20,25 @@ export default function Laporan() {
 
   async function fetchLaporan(currentTab) {
     setLoading(true);
-    const params = {};
-    if (dari) params.dari = dari;
-    if (sampai) params.sampai = sampai;
-
-    const endpoint = currentTab === 'stok' ? '/laporan/stok' : `/laporan/${currentTab}`;
-    const res = await api.get(endpoint, { params: currentTab === 'stok' ? {} : params });
-    setData(res.data);
+    setData(await loadLaporan(currentTab, dari, sampai));
     setLoading(false);
   }
 
   useEffect(() => {
-    fetchLaporan(tab);
-  }, [tab]);
+    let active = true;
+    loadLaporan('penjualan').then((resData) => {
+      if (active) {
+        setData(resData);
+        setLoading(false);
+      }
+    });
+    return () => { active = false; };
+  }, []);
 
   function pindahTab(t) {
     setData(null);
     setTab(t);
+    fetchLaporan(t);
   }
 
   return (

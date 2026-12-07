@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import api from '../api/axios';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
+
+const loadUsers = () => api.get('/user').then((res) => res.data);
 
 export default function Pengguna() {
   const { user } = useAuth();
@@ -14,13 +16,19 @@ export default function Pengguna() {
 
   async function fetchUsers() {
     setLoading(true);
-    const res = await api.get('/user');
-    setUsers(res.data);
+    setUsers(await loadUsers());
     setLoading(false);
   }
 
   useEffect(() => {
-    fetchUsers();
+    let active = true;
+    loadUsers().then((data) => {
+      if (active) {
+        setUsers(data);
+        setLoading(false);
+      }
+    });
+    return () => { active = false; };
   }, []);
 
   function resetForm() {

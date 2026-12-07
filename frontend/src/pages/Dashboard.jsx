@@ -16,7 +16,7 @@ export default function Dashboard() {
         ]);
         setRingkasanPenjualan(resPenjualan.data.ringkasan);
         setRingkasanStok(resStok.data.ringkasan);
-      } catch (err) {
+      } catch {
         setError('Gagal memuat data dashboard');
       } finally {
         setLoading(false);

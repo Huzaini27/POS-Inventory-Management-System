@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import api from '../api/axios';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
+
+const loadKategori = () => api.get('/kategori').then((res) => res.data);
 
 export default function Kategori() {
   const { user } = useAuth();
@@ -13,12 +15,20 @@ export default function Kategori() {
 
   async function fetchKategori() {
     setLoading(true);
-    const res = await api.get('/kategori');
-    setKategori(res.data);
+    setKategori(await loadKategori());
     setLoading(false);
   }
 
-  useEffect(() => { fetchKategori(); }, []);
+  useEffect(() => {
+    let active = true;
+    loadKategori().then((data) => {
+      if (active) {
+        setKategori(data);
+        setLoading(false);
+      }
+    });
+    return () => { active = false; };
+  }, []);
 
   async function handleSubmit(e) {
     e.preventDefault();

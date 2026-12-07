@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import api from '../api/axios';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
+
+const loadBarang = () => api.get('/barang').then((res) => res.data);
 
 export default function DataBarang() {
   const { user } = useAuth();
@@ -18,14 +20,22 @@ export default function DataBarang() {
 
   async function fetchBarang() {
     setLoading(true);
-    const res = await api.get('/barang');
-    setBarang(res.data);
+    setBarang(await loadBarang());
     setLoading(false);
   }
 
   useEffect(() => {
-    fetchBarang();
-    api.get('/kategori').then((res) => setKategoriList(res.data));
+    let active = true;
+    loadBarang().then((data) => {
+      if (active) {
+        setBarang(data);
+        setLoading(false);
+      }
+    });
+    api.get('/kategori').then((res) => {
+      if (active) setKategoriList(res.data);
+    });
+    return () => { active = false; };
   }, []);
 
   function resetForm() {

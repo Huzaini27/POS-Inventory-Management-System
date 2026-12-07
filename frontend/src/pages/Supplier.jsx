@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import api from '../api/axios';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
+
+const loadSupplier = () => api.get('/supplier').then((res) => res.data);
 
 export default function Supplier() {
   const { user } = useAuth();
@@ -14,13 +16,19 @@ export default function Supplier() {
 
   async function fetchSupplier() {
     setLoading(true);
-    const res = await api.get('/supplier');
-    setSupplier(res.data);
+    setSupplier(await loadSupplier());
     setLoading(false);
   }
 
   useEffect(() => {
-    fetchSupplier();
+    let active = true;
+    loadSupplier().then((data) => {
+      if (active) {
+        setSupplier(data);
+        setLoading(false);
+      }
+    });
+    return () => { active = false; };
   }, []);
 
   function resetForm() {

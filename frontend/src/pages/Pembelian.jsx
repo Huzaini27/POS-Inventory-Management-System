@@ -1,6 +1,14 @@
 import { useEffect, useState } from 'react';
 import api from '../api/axios';
 
+function loadPembelianData() {
+  return Promise.all([
+    api.get('/pembelian'),
+    api.get('/barang'),
+    api.get('/supplier'),
+  ]);
+}
+
 export default function Pembelian() {
   const [riwayat, setRiwayat] = useState([]);
   const [barangList, setBarangList] = useState([]);
@@ -14,11 +22,7 @@ export default function Pembelian() {
 
   async function fetchData() {
     setLoading(true);
-    const [resRiwayat, resBarang, resSupplier] = await Promise.all([
-      api.get('/pembelian'),
-      api.get('/barang'),
-      api.get('/supplier'),
-    ]);
+    const [resRiwayat, resBarang, resSupplier] = await loadPembelianData();
     setRiwayat(resRiwayat.data);
     setBarangList(resBarang.data);
     setSupplierList(resSupplier.data);
@@ -26,7 +30,16 @@ export default function Pembelian() {
   }
 
   useEffect(() => {
-    fetchData();
+    let active = true;
+    loadPembelianData().then(([resRiwayat, resBarang, resSupplier]) => {
+      if (active) {
+        setRiwayat(resRiwayat.data);
+        setBarangList(resBarang.data);
+        setSupplierList(resSupplier.data);
+        setLoading(false);
+      }
+    });
+    return () => { active = false; };
   }, []);
 
   function resetForm() {

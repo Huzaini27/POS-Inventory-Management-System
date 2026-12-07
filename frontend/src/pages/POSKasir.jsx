@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import api from '../api/axios';
 
+const loadBarang = () => api.get('/barang').then((res) => res.data);
+
 export default function POSKasir() {
   const [barangList, setBarangList] = useState([]);
   const [search, setSearch] = useState('');
@@ -11,12 +13,15 @@ export default function POSKasir() {
   const [loading, setLoading] = useState(false);
 
   async function fetchBarang() {
-    const res = await api.get('/barang');
-    setBarangList(res.data);
+    setBarangList(await loadBarang());
   }
 
   useEffect(() => {
-    fetchBarang();
+    let active = true;
+    loadBarang().then((data) => {
+      if (active) setBarangList(data);
+    });
+    return () => { active = false; };
   }, []);
 
   const hasilPencarian = barangList.filter((b) =>
