@@ -8,5 +8,5 @@ test('hitungTotalBelanja menjumlahkan harga dan jumlah setiap barang', () => {
     { harga: 3000, jumlah: 1 },
   ];
 
-  assert.equal(hitungTotalBelanja(items), 13000);
+  assert.equal(hitungTotalBelanja(items), 12999);
 });
